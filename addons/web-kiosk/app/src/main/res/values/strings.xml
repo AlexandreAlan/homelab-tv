@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Web Kiosk</string>
+    <string name="not_configured_title">No page set yet</string>
+    <string name="not_configured_detail">Push a config.json with the page\'s URL - see this add-on\'s README.</string>
+    <string name="reload">Reload</string>
+</resources>

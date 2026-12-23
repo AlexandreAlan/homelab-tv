@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An alarm clock face on a dark red tile, matching the module card accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#1a0d0f" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#E63946" android:pathData="M160,95m-42,0a42,42 0,1 1 84,0a42,42 0,1 1 -84,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M160,95 L160,70 M160,95 L178,105" />
+    <path android:strokeColor="#E63946" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M128,55 L112,38 M192,55 L208,38" />
+</vector>

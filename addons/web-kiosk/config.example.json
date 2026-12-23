@@ -1,0 +1,15 @@
+{
+    "pages": [
+        {
+            "url": "https://grafana.example.com/d/your-dashboard?kiosk",
+            "zoom": 100
+        },
+        {
+            "url": "https://zabbix.example.com/dashboards/some-id?kiosk=1",
+            "zoom": 100,
+            "scroll_seconds": 10
+        }
+    ],
+    "rotate_seconds": 60,
+    "refresh_seconds": 0
+}

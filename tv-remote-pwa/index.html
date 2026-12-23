@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV Remote</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: #0a0a0f;
+    color: #f2f2f2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  p.sub { color: #9a9aa6; margin: 0 0 24px; font-size: 0.9rem; text-align: center; }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: #15151d;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  label { display: block; font-size: 0.85rem; color: #b5b5c0; margin-bottom: 8px; }
+  input[type=text], input[type=time] {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #2a2a35;
+    background: #0e0e14;
+    color: #fff;
+    font-size: 1rem;
+  }
+  .preview {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    background: #0e0e14 center/cover no-repeat;
+    border: 1px dashed #2a2a35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6a6a76;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  input[type=file] { display: none; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .btn-secondary { background: #1f1f29; color: #fff; margin-bottom: 10px; }
+  .btn-primary { background: #e63946; color: #fff; }
+  .btn-primary:disabled { opacity: 0.4; }
+  .status { margin-top: 14px; font-size: 0.9rem; text-align: center; min-height: 1.2em; }
+  .status.ok { color: #4ade80; }
+  .status.err { color: #f87171; }
+</style>
+</head>
+<body>
+  <h1>📺 Controle da TV</h1>
+  <p class="sub">Troca o papel de parede do launcher direto do celular, na rede de casa.</p>
+
+  <div class="card">
+    <label for="tvIp">IP da TV na rede</label>
+    <input type="text" id="tvIp" placeholder="192.168.1.100" autocomplete="off" inputmode="decimal">
+  </div>
+
+  <div class="card">
+    <div class="preview" id="preview">Nenhuma imagem escolhida</div>
+    <label class="btn btn-secondary" for="fileInput">Escolher foto da galeria</label>
+    <input type="file" id="fileInput" accept="image/*">
+    <button class="btn btn-primary" id="sendBtn" disabled>Enviar pra TV</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <label for="alarmTime">Despertador</label>
+    <input type="time" id="alarmTime">
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button class="btn btn-secondary" id="alarmCancelBtn" style="margin-bottom:0;">Desligar</button>
+      <button class="btn btn-primary" id="alarmSetBtn">Definir</button>
+    </div>
+    <div class="status" id="alarmStatus"></div>
+  </div>
+
+<script>
+const tvIpInput = document.getElementById('tvIp');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const sendBtn = document.getElementById('sendBtn');
+const status = document.getElementById('status');
+
+tvIpInput.value = localStorage.getItem('tvIp') || '';
+tvIpInput.addEventListener('change', () => localStorage.setItem('tvIp', tvIpInput.value.trim()));
+
+let selectedFile = null;
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  selectedFile = file;
+  const url = URL.createObjectURL(file);
+  preview.style.backgroundImage = `url(${url})`;
+  preview.textContent = '';
+  sendBtn.disabled = false;
+});
+
+sendBtn.addEventListener('click', async () => {
+  const ip = tvIpInput.value.trim();
+  if (!ip) {
+    setStatus('Preenche o IP da TV primeiro.', 'err');
+    return;
+  }
+  if (!selectedFile) return;
+
+  localStorage.setItem('tvIp', ip);
+  sendBtn.disabled = true;
+  setStatus('Enviando...', '');
+
+  try {
+    const bitmap = await resizeToJpeg(selectedFile, 1920, 1080, 0.85);
+    const res = await fetch(`http://${ip}:8766/wallpaper`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: bitmap,
+    });
+    if (res.ok) {
+      setStatus('Pronto! Aparece na TV em alguns segundos.', 'ok');
+    } else {
+      setStatus(`A TV recusou (código ${res.status}).`, 'err');
+    }
+  } catch (e) {
+    setStatus('Não consegui falar com a TV. Confere se os dois estão na mesma Wi-Fi e o IP está certo.', 'err');
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+
+function setStatus(msg, cls) {
+  status.textContent = msg;
+  status.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+const alarmTime = document.getElementById('alarmTime');
+const alarmSetBtn = document.getElementById('alarmSetBtn');
+const alarmCancelBtn = document.getElementById('alarmCancelBtn');
+const alarmStatus = document.getElementById('alarmStatus');
+
+function setAlarmStatus(msg, cls) {
+  alarmStatus.textContent = msg;
+  alarmStatus.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+async function loadAlarm() {
+  const ip = tvIpInput.value.trim();
+  if (!ip) return;
+  try {
+    const res = await fetch(`http://${ip}:8766/alarm`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.enabled) {
+      alarmTime.value = `${pad(data.hour)}:${pad(data.minute)}`;
+      setAlarmStatus(`Ligado para ${pad(data.hour)}:${pad(data.minute)}`, 'ok');
+    } else {
+      setAlarmStatus('Desligado', '');
+    }
+  } catch (e) {
+    // silencioso: só não preenche se a TV não responder ainda
+  }
+}
+
+alarmSetBtn.addEventListener('click', async () => {
+  const ip = tvIpInput.value.trim();
+  if (!ip) { setAlarmStatus('Preenche o IP da TV primeiro.', 'err'); return; }
+  if (!alarmTime.value) { setAlarmStatus('Escolhe um horário.', 'err'); return; }
+  const [hour, minute] = alarmTime.value.split(':').map(Number);
+  try {
+    const res = await fetch(`http://${ip}:8766/alarm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hour, minute }),
+    });
+    if (res.ok) setAlarmStatus(`Ligado para ${pad(hour)}:${pad(minute)}`, 'ok');
+    else setAlarmStatus('A TV recusou o horário.', 'err');
+  } catch (e) {
+    setAlarmStatus('Não consegui falar com a TV.', 'err');
+  }
+});
+
+alarmCancelBtn.addEventListener('click', async () => {
+  const ip = tvIpInput.value.trim();
+  if (!ip) { setAlarmStatus('Preenche o IP da TV primeiro.', 'err'); return; }
+  try {
+    const res = await fetch(`http://${ip}:8766/alarm/cancel`, { method: 'POST' });
+    if (res.ok) setAlarmStatus('Desligado', '');
+  } catch (e) {
+    setAlarmStatus('Não consegui falar com a TV.', 'err');
+  }
+});
+
+loadAlarm();
+
+function resizeToJpeg(file, maxW, maxH, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      const ratio = Math.min(maxW / width, maxH / height, 1);
+      width = Math.round(width * ratio);
+      height = Math.round(height * ratio);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('falha ao converter imagem'));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

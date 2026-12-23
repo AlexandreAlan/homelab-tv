@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16:9 banner: a screen showing a small dashboard (two bars and a line). Own art. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#101418" android:pathData="M0,0h320v180h-320z" />
+    <path android:strokeColor="#F46800" android:strokeWidth="8" android:fillColor="#00000000" android:pathData="M60,36h200v108h-200z" />
+    <path android:fillColor="#F46800" android:pathData="M84,112h20v20h-20zM116,96h20v36h-20z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:fillColor="#00000000" android:pathData="M160,120l20,-28l16,14l20,-34" />
+</vector>

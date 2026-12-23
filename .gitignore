@@ -1,0 +1,26 @@
+# Build & IDE artifacts
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+.idea/
+*.iml
+
+# Python virtual environments & caches
+tools/venv/
+**/__pycache__/
+*.pyc
+
+# Private keys, device backups & personal configs
+tools/adbkey/
+adbkey
+adbkey.pub
+backup/
+addons/web-kiosk/config.json
+
+# OS files
+.DS_Store
+Thumbs.db
