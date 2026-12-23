@@ -1,0 +1,69 @@
+name: Build, Test & Release APKs
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: Test & Build Android TV APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure gradlew scripts are executable
+        run: chmod +x launcher/gradlew addons/web-kiosk/gradlew addons/tv-remote/gradlew
+
+      - name: Run unit tests (launcher & web-kiosk)
+        run: |
+          (cd launcher && ./gradlew testDebugUnitTest --no-daemon)
+          (cd addons/web-kiosk && ./gradlew testDebugUnitTest --no-daemon)
+
+      - name: Build release APKs
+        run: |
+          (cd launcher && ./gradlew assembleRelease --no-daemon)
+          (cd addons/web-kiosk && ./gradlew assembleRelease --no-daemon)
+          (cd addons/tv-remote && ./gradlew assembleRelease --no-daemon)
+
+      - name: Collect APKs and checksums
+        run: |
+          mkdir -p dist
+          cp launcher/app/build/outputs/apk/release/app-release.apk dist/homelab-tv-launcher.apk
+          cp addons/web-kiosk/app/build/outputs/apk/release/app-release.apk dist/homelab-tv-web-kiosk.apk
+          cp addons/tv-remote/app/build/outputs/apk/release/app-release.apk dist/homelab-tv-remote.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: homelab-tv-apks
+          path: dist/
+
+      - name: Publish GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/homelab-tv-launcher.apk
+            dist/homelab-tv-web-kiosk.apk
+            dist/homelab-tv-remote.apk
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

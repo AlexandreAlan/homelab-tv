@@ -1,9 +1,11 @@
 # 📺 homelab-tv
 
-> **Transforme uma Android TV básica (~940 MB de RAM) em uma tela inicial rápida e sem anúncios + painel NOC do Grafana + Despertador nativo + Controle PWA pelo celular.**
+> **Reviva uma Android TV antiga e lenta (~940 MB de RAM) em uma tela inicial rápida e sem anúncios + painel NOC Grafana/Zabbix + Despertador nativo + Controle PWA pelo celular.**
 
 🇧🇷 Português | [🇺🇸 Read in English](README.md)
 
+[![Build & Test APKs](https://github.com/AlexandreAlan/homelab-tv/actions/workflows/ci-release.yml/badge.svg)](https://github.com/AlexandreAlan/homelab-tv/actions/workflows/ci-release.yml)
+[![Release](https://img.shields.io/github/v/release/AlexandreAlan/homelab-tv)](https://github.com/AlexandreAlan/homelab-tv/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Android TV](https://img.shields.io/badge/Plataforma-Android%20TV%2011+-green.svg)](#arquitetura)
 [![Baseado em: cleanyourtv](https://img.shields.io/badge/Baseado%20em-Gathin23%2Fcleanyourtv-orange.svg)](https://github.com/Gathin23/cleanyourtv)
@@ -12,11 +14,11 @@
 
 ## Por que eu criei este projeto
 
-A TV do meu quarto é uma **TCL 32L5A (Android TV 11, ~940 MB de RAM)**. De fábrica, o launcher padrão era pesado, cheio de recomendações/anúncios e vivia engasgando por falta de memória.
+A TV do meu quarto é uma **TCL 32L5A mais antiga (Android TV 11, ~940 MB de RAM)**. De fábrica, o launcher padrão era travado, cheio de recomendações/anúncios e vivia engasgando por falta de memória.
 
-Como trabalho e estudo infraestrutura/homelab, eu queria unir duas necessidades na mesma tela:
+Depois de trocar o launcher e desativar 12 pacotes de bloatware de forma 100% reversível, **a TV ficou muito mais rápida e fluida de usar no dia a dia (~348 MB de RAM livres em repouso)** — e ainda transformei a mesma tela em algo muito útil pra minha rotina de infraestrutura/homelab:
 1. **Uma TV rápida, limpa e sem propagandas** para Netflix, Prime Video, YouTube, Disney+ e Brave.
-2. **Um painel NOC direto da cama** — abrir meus dashboards do **Grafana** em tela cheia (com rotação automática e auto-scroll) para saber como estão meus servidores e serviços sem nem sair da cama, além de um **Despertador/Temporizador nativo** na TV e um **app web (PWA) no celular** para trocar o papel de parede e ajustar o alarme pelo Wi-Fi.
+2. **Um painel NOC direto da cama** — abrir meus dashboards do **Grafana / Zabbix** em tela cheia (com rotação automática e auto-scroll) para saber como estão meus servidores e serviços sem nem sair da cama, além de um **Despertador/Temporizador nativo** na TV e um **app web (PWA) no celular** para trocar o papel de parede e ajustar o alarme pelo Wi-Fi.
 
 ### Créditos e Transparência
 
@@ -106,9 +108,26 @@ Roda como *Foreground Service* no launcher para que o Android TV não encerre o 
 
 ## Como Instalar (Passo a Passo)
 
-### Pré-requisitos
+### Opção A — Instalar APKs Prontos *(sem precisar de Java / Android SDK)*
+
+Baixe `homelab-tv-launcher.apk`, `homelab-tv-web-kiosk.apk` e `homelab-tv-remote.apk` em [GitHub Releases](https://github.com/AlexandreAlan/homelab-tv/releases) e instale direto via ADB:
+
+```bash
+adb connect 192.168.1.100:5555
+adb install -r homelab-tv-launcher.apk
+adb install -r homelab-tv-web-kiosk.apk
+adb install -r homelab-tv-remote.apk
+```
+
+*(Você também pode colocar o `homelab-tv-launcher.apk` em `launcher/app/build/outputs/apk/release/app-release.apk` e rodar `SKIP_BUILD=1 TV_HOST=192.168.1.100 launcher/build-and-install.sh` para fazer a troca segura do launcher padrão e liberar as permissões automaticamente.)*
+
+---
+
+### Opção B — Compilar do Código-Fonte
+
+#### Pré-requisitos
 - Android TV com **Opções de Desenvolvedor → Depuração ADB (rede/USB)** ativada
-- Python 3 + Java JDK + Android SDK (`ANDROID_HOME` configurado)
+- Python 3 + Java JDK 17 + Android SDK (`ANDROID_HOME` configurado)
 
 ### 1. Preparar as ferramentas ADB em Python
 ```bash

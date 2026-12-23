@@ -1,9 +1,11 @@
 # 📺 homelab-tv
 
-> **Turn a low-RAM Android TV (~940 MB RAM) into a fast, ad-free home screen + Grafana NOC Wallboard + Smart Alarm + Phone PWA Remote.**
+> **Revive an old, sluggish low-RAM Android TV (~940 MB RAM) into a fast, ad-free home screen + Grafana/Zabbix NOC Wallboard + Smart Alarm + Phone PWA Remote.**
 
 🇺🇸 English | [🇧🇷 Leia em Português](README.pt-BR.md)
 
+[![Build & Test APKs](https://github.com/AlexandreAlan/homelab-tv/actions/workflows/ci-release.yml/badge.svg)](https://github.com/AlexandreAlan/homelab-tv/actions/workflows/ci-release.yml)
+[![Release](https://img.shields.io/github/v/release/AlexandreAlan/homelab-tv)](https://github.com/AlexandreAlan/homelab-tv/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Android TV](https://img.shields.io/badge/Platform-Android%20TV%2011+-green.svg)](#architecture)
 [![Upstream: cleanyourtv](https://img.shields.io/badge/Based%20on-Gathin23%2Fcleanyourtv-orange.svg)](https://github.com/Gathin23/cleanyourtv)
@@ -12,11 +14,11 @@
 
 ## Why I Built This
 
-My bedroom TV is a **TCL 32L5A (Android TV 11, ~940 MB RAM)**. Out of the box, the stock launcher was sluggish, cluttered with ads/recommendations, and starved for memory.
+My bedroom TV is an **older TCL 32L5A (Android TV 11, ~940 MB RAM)**. Out of the box, the stock launcher was painfully sluggish, cluttered with ads/recommendations, and constantly lagging from memory starvation.
 
-As an infrastructure & homelab enthusiast, I wanted two things from the same screen:
+After replacing the stock launcher and reversibly disabling 12 OEM/Google bloatware packages, **the old TV became dramatically faster and genuinely snappy again (~348 MB RAM free at idle)** — and I turned that same screen into something even more useful for my homelab:
 1. **A fast, minimal, ad-free TV experience** for Netflix, Prime Video, YouTube, Disney+, and Brave.
-2. **A one-click NOC wallboard from bed** — opening my **Grafana** infrastructure dashboards full-screen (auto-rotating and auto-scrolling) to check server & service health before even getting up, plus a native **TV Alarm / Timer** and a **phone web app (PWA)** to swap wallpapers and set alarms over Wi-Fi.
+2. **A one-click NOC wallboard from bed** — opening my **Grafana / Zabbix** infrastructure dashboards full-screen (auto-rotating and auto-scrolling) to check server & service health before even getting up, plus a native **TV Alarm / Timer** and a **phone web app (PWA)** to swap wallpapers and set alarms over Wi-Fi.
 
 ### Credits & Transparency
 
@@ -106,9 +108,26 @@ Runs as a lightweight Android Foreground Service inside the launcher so the OS n
 
 ## Quick Start
 
-### Prerequisites
+### Option A — Install Prebuilt APKs *(No Java / Android SDK needed)*
+
+Download `homelab-tv-launcher.apk`, `homelab-tv-web-kiosk.apk`, and `homelab-tv-remote.apk` from [GitHub Releases](https://github.com/AlexandreAlan/homelab-tv/releases) and install directly over ADB:
+
+```bash
+adb connect 192.168.1.100:5555
+adb install -r homelab-tv-launcher.apk
+adb install -r homelab-tv-web-kiosk.apk
+adb install -r homelab-tv-remote.apk
+```
+
+*(You can also place `homelab-tv-launcher.apk` at `launcher/app/build/outputs/apk/release/app-release.apk` and run `SKIP_BUILD=1 TV_HOST=192.168.1.100 launcher/build-and-install.sh` to automatically hand over Home and grant overlay permissions.)*
+
+---
+
+### Option B — Build from Source
+
+#### Prerequisites
 - Android TV with **Developer Options → Network / USB Debugging (ADB)** enabled
-- Python 3 + Java JDK + Android SDK (`ANDROID_HOME` set)
+- Python 3 + Java JDK 17 + Android SDK (`ANDROID_HOME` set)
 
 ### 1. Set up the ADB Python tools
 ```bash
